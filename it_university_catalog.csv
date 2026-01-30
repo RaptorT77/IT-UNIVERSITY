@@ -1,0 +1,54 @@
+sku,nombre,categoria,descripcion,precio_lista,rendimiento,auxiliares,precio_usd,modalidad,duracion
+ITU-001,Community Manager Certified Professional SC-CMCP,Certificaciones en Negocios,Curso de Community Manager Certified Professional SC-CMCP en la categoría Certificaciones en Negocios,4000,,[],200,Online,Variable
+ITU-002,Customer Success Strategist,Certificaciones en Negocios,Curso de Customer Success Strategist en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-003,Delivery Manager Certification,Certificaciones en Negocios,Curso de Delivery Manager Certification en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-004,Design Thinking Professional Certificate SC-DTPC,Certificaciones en Negocios,Curso de Design Thinking Professional Certificate SC-DTPC en la categoría Certificaciones en Negocios,4000,,[],200,Online,Variable
+ITU-005,Digital Marketing Foundation,Certificaciones en Negocios,Curso de Digital Marketing Foundation en la categoría Certificaciones en Negocios,4000,,[],200,Online,Variable
+ITU-006,Diplomado Agile Coach Professional,Certificaciones en Negocios,Curso de Diplomado Agile Coach Professional en la categoría Certificaciones en Negocios,9000,,[],450,Online,Variable
+ITU-007,Diplomado Certificación Supply Chain Management,Certificaciones en Negocios,Curso de Diplomado Certificación Supply Chain Management en la categoría Certificaciones en Negocios,9000,,[],450,Online,Variable
+ITU-008,Diplomado Creación de Empresas - StartUp,Certificaciones en Negocios,Curso de Diplomado Creación de Empresas - StartUp en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-009,Diplomado de Administración de Proyectos ISO 21500,Certificaciones en Negocios,Curso de Diplomado de Administración de Proyectos ISO 21500 en la categoría Certificaciones en Negocios,9000,,[],450,Online,Variable
+ITU-010,Diplomado de Administración de Proyectos PMP,Certificaciones en Negocios,Curso de Diplomado de Administración de Proyectos PMP en la categoría Certificaciones en Negocios,9000,,[],450,Online,Variable
+ITU-011,Diplomado de Agile Management 3.0,Certificaciones en Negocios,Curso de Diplomado de Agile Management 3.0 en la categoría Certificaciones en Negocios,9000,,[],450,Online,Variable
+ITU-012,Diplomado de Habilidades Directivas Power Skills,Certificaciones en Negocios,Curso de Diplomado de Habilidades Directivas Power Skills en la categoría Certificaciones en Negocios,6000,,[],300,Online,Variable
+ITU-013,Diplomado de Innovación y Desarrollo de Productos,Certificaciones en Negocios,Curso de Diplomado de Innovación y Desarrollo de Productos en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-014,Diplomado de Marketing Digital,Certificaciones en Negocios,Curso de Diplomado de Marketing Digital en la categoría Certificaciones en Negocios,7000,,[],350,Online,Variable
+ITU-015,Diplomado de Metodologia OKR,Certificaciones en Negocios,Curso de Diplomado de Metodologia OKR en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-016,Diplomado de Oficina de Proyectos PMO,Certificaciones en Negocios,Curso de Diplomado de Oficina de Proyectos PMO en la categoría Certificaciones en Negocios,9000,,[],450,Online,Variable
+ITU-017,Diplomado de Product Manager,Certificaciones en Negocios,Curso de Diplomado de Product Manager en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-018,Diplomado Master de Administración de Negocios (MBA) con Nuevas Prácticas,Certificaciones en Negocios,Curso de Diplomado Master de Administración de Negocios (MBA) con Nuevas Prácticas en la categoría Certificaciones en Negocios,9000,,[],450,Online,Variable
+ITU-019,Entrepreneurship and Small Business,Certificaciones en Negocios,Curso de Entrepreneurship and Small Business en la categoría Certificaciones en Negocios,6200,,[],310,Online,Variable
+ITU-020,Innovation Management,Certificaciones en Negocios,Curso de Innovation Management en la categoría Certificaciones en Negocios,6200,,[],310,Online,Variable
+ITU-021,Kanban,Certificaciones en Negocios,Curso de Kanban en la categoría Certificaciones en Negocios,5000,,[],250,Online,Variable
+ITU-022,Meta Certified Digital Marketing Associate Certification,Certificaciones en Negocios,Curso de Meta Certified Digital Marketing Associate Certification en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-023,OKR Master Coach,Certificaciones en Negocios,Curso de OKR Master Coach en la categoría Certificaciones en Negocios,8000,,[],400,Online,Variable
+ITU-024,OKR Professional,Certificaciones en Negocios,Curso de OKR Professional en la categoría Certificaciones en Negocios,6200,,[],310,Online,Variable
+ITU-025,"Venta Estratégica 360: Productos, Servicios y Soluciones",Certificaciones en Negocios,"Curso de Venta Estratégica 360: Productos, Servicios y Soluciones en la categoría Certificaciones en Negocios",8000,,[],400,Online,Variable
+ITU-026,Inteligencia Emocional,Desarrollo Humano,Curso de Inteligencia Emocional en la categoría Desarrollo Humano,3000,,[],150,Online,Variable
+ITU-027,Inteligencia Emocional en las Organizaciones,Desarrollo Humano,Curso de Inteligencia Emocional en las Organizaciones en la categoría Desarrollo Humano,3000,,[],150,Online,Variable
+ITU-028,Liderazgo y Administración Equipos Remotos,Desarrollo Humano,Curso de Liderazgo y Administración Equipos Remotos en la categoría Desarrollo Humano,3000,,[],150,Online,Variable
+ITU-029,IATF® 16949 Foundation (Industria Automotriz),Estandares de Calidad,Curso de IATF® 16949 Foundation (Industria Automotriz) en la categoría Estandares de Calidad,7000,,[],350,Online,Variable
+ITU-030,IATF® 16949 Lead Auditor Interno,Estandares de Calidad,Curso de IATF® 16949 Lead Auditor Interno en la categoría Estandares de Calidad,9000,,[],450,Online,Variable
+ITU-031,IATF® 16949 Lead Implementer,Estandares de Calidad,Curso de IATF® 16949 Lead Implementer en la categoría Estandares de Calidad,9000,,[],450,Online,Variable
+ITU-032,TISAX® Foundation (Seguridad en Automotriz),Estandares de Calidad,Curso de TISAX® Foundation (Seguridad en Automotriz) en la categoría Estandares de Calidad,7000,,[],350,Online,Variable
+ITU-033,TISAX® Lead Auditor,Estandares de Calidad,Curso de TISAX® Lead Auditor en la categoría Estandares de Calidad,9000,,[],450,Online,Variable
+ITU-034,TISAX® Lead Implementer,Estandares de Calidad,Curso de TISAX® Lead Implementer en la categoría Estandares de Calidad,9000,,[],450,Online,Variable
+ITU-035,Inteligencia de Negocios con Power BI,Herramientas de Negocios,Curso de Inteligencia de Negocios con Power BI en la categoría Herramientas de Negocios,8000,,[],400,Online,Variable
+ITU-036,Microsoft Power BI Avanzado,Herramientas de Negocios,Curso de Microsoft Power BI Avanzado en la categoría Herramientas de Negocios,6000,,[],300,Online,Variable
+ITU-037,Microsoft Power BI Básico Intermedio,Herramientas de Negocios,Curso de Microsoft Power BI Básico Intermedio en la categoría Herramientas de Negocios,5000,,[],250,Online,Variable
+ITU-038,Diplomado Full Lean Six Sigma,Lean Six Sigma,Curso de Diplomado Full Lean Six Sigma en la categoría Lean Six Sigma,11000,,[],550,Online,Variable
+ITU-039,Lean Six Sigma Black Belt Professional SC-LSSYBP,Lean Six Sigma,Curso de Lean Six Sigma Black Belt Professional SC-LSSYBP en la categoría Lean Six Sigma,10000,,[],500,Online,Variable
+ITU-040,Lean Six Sigma Green Belt Professional SC-LSSGBP,Lean Six Sigma,Curso de Lean Six Sigma Green Belt Professional SC-LSSGBP en la categoría Lean Six Sigma,8000,,[],400,Online,Variable
+ITU-041,Lean Six Sigma para el Gobierno,Lean Six Sigma,Curso de Lean Six Sigma para el Gobierno en la categoría Lean Six Sigma,6500,,[],325,Online,Variable
+ITU-042,Lean Six Sigma para Servicios,Lean Six Sigma,Curso de Lean Six Sigma para Servicios en la categoría Lean Six Sigma,6500,,[],325,Online,Variable
+ITU-043,Lean Six Sigma Yellow Belt Professional SC-LSSYBP,Lean Six Sigma,Curso de Lean Six Sigma Yellow Belt Professional SC-LSSYBP en la categoría Lean Six Sigma,4000,,[],200,Online,Variable
+ITU-044,Lean Startup Certified Associate SC-LSUCA,Lean Six Sigma,Curso de Lean Startup Certified Associate SC-LSUCA en la categoría Lean Six Sigma,4000,,[],200,Online,Variable
+ITU-045,Fundamentos de ISO 27001,Normas ISO,Curso de Fundamentos de ISO 27001 en la categoría Normas ISO,6200,,[],310,Online,Variable
+ITU-046,Interpretación de la Norma ISO/IEC 9001,Normas ISO,Curso de Interpretación de la Norma ISO/IEC 9001 en la categoría Normas ISO,6500,,[],325,Online,Variable
+ITU-047,ISO 19011:2018 Auditoría de los Sistemas de Gestión,Normas ISO,Curso de ISO 19011:2018 Auditoría de los Sistemas de Gestión en la categoría Normas ISO,14000,,[],700,Online,Variable
+ITU-048,ISO 37301 CMS Certified Foundation,Normas ISO,Curso de ISO 37301 CMS Certified Foundation en la categoría Normas ISO,6000,,[],300,Online,Variable
+ITU-049,ISO 37301 Compliance Management Systems Lead Certified Implementer,Normas ISO,Curso de ISO 37301 Compliance Management Systems Lead Certified Implementer en la categoría Normas ISO,8000,,[],400,Online,Variable
+ITU-050,ISO/IEC 27001 Certified Lead Auditor,Normas ISO,Curso de ISO/IEC 27001 Certified Lead Auditor en la categoría Normas ISO,8000,,[],400,Online,Variable
+ITU-051,ISO/IEC 27001 Information Security Management Certified Professional,Normas ISO,Curso de ISO/IEC 27001 Information Security Management Certified Professional en la categoría Normas ISO,8000,,[],400,Online,Variable
+ITU-052,ISO/IEC 9001 Implementer Certified,Normas ISO,Curso de ISO/IEC 9001 Implementer Certified en la categoría Normas ISO,12000,,[],600,Online,Variable
+ITU-053,ISO/IEC 9001 Lead Auditor Certified,Normas ISO,Curso de ISO/IEC 9001 Lead Auditor Certified en la categoría Normas ISO,14000,,[],700,Online,Variable

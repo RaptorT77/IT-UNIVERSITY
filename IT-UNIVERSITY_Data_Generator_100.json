@@ -1,0 +1,339 @@
+{
+    "name": "IT-UNIVERSITY_Data_Generator_100",
+    "nodes": [
+        {
+            "parameters": {},
+            "id": "ad61155d-7237-451d-86e9-56d29f6d69df",
+            "name": "Manual Trigger",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+                -608,
+                -64
+            ],
+            "disabled": true
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://99f02589-fda6-41ac-899e-fd3a68efc687.us-east4-0.gcp.cloud.qdrant.io:6333/collections/it-university_catalog_v1/points/scroll",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={ \"limit\": 1000, \"with_payload\": true }",
+                "options": {}
+            },
+            "id": "643cb0b7-0997-45c4-b105-bb40640d4dde",
+            "name": "Download All Products",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -384,
+                -64
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "rnQTCyYh0ng9XeWI",
+                    "name": "Qdrant API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Aplanamos la estructura para Google Sheets\nconst points = $input.first().json.result.points;\n\nreturn points.map(point => {\n  const p = point.payload;\n  return {\n    json: {\n      sku: p.sku || 'SIN-SKU',\n      nombre: p.nombre,\n      categoria: p.categoria,\n      descripcion: p.descripcion,\n      precio: p.precio_lista,\n      rendimiento: p.rendimiento,\n      auxiliares: typeof p.productos_auxiliares === 'object' ? JSON.stringify(p.productos_auxiliares) : p.productos_auxiliares\n    }\n  };\n});"
+            },
+            "id": "d7fa5380-86f7-4cb4-9263-2d37e22a3336",
+            "name": "Format Rows",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -160,
+                -64
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "append",
+                "documentId": {
+                    "__rl": true,
+                    "value": "1JfT-bJUMqianu68Q9W1XB93wfQ4lL00_bTMAKECEdZA",
+                    "mode": "list",
+                    "cachedResultName": "db_imperquimia",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JfT-bJUMqianu68Q9W1XB93wfQ4lL00_bTMAKECEdZA/edit?usp=drivesdk"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "gid=0",
+                    "mode": "list",
+                    "cachedResultName": "Hoja 1",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JfT-bJUMqianu68Q9W1XB93wfQ4lL00_bTMAKECEdZA/edit#gid=0"
+                },
+                "columns": {
+                    "mappingMode": "autoMapInputData",
+                    "value": {},
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "sku",
+                            "displayName": "sku",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "nombre",
+                            "displayName": "nombre",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "categoria",
+                            "displayName": "categoria",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "descripcion",
+                            "displayName": "descripcion",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "precio",
+                            "displayName": "precio",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "rendimiento",
+                            "displayName": "rendimiento",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "auxiliares",
+                            "displayName": "auxiliares",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "id": "9d9bf8bd-c4f9-4376-89ae-62f8894d3bce",
+            "name": "Write to Sheets",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.5,
+            "position": [
+                64,
+                -64
+            ],
+            "executeOnce": true,
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "etPFHYC7Um5G3LGC",
+                    "name": "Google Sheets NOV01"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const categories = ['Impermeabilizantes', 'Pinturas', 'Aditivos', 'Selladores', 'Morteros'];\nconst bases = ['Elastón', 'Uniplas', 'Guardquim', 'Impermex', 'Durex'];\nconst types = ['Pro', 'Plus', 'Ultra', 'Xtreme', 'Básico'];\nconst colors = ['Rojo', 'Blanco', 'Gris', 'Negro', 'Transparente'];\n\nconst items = [];\n\nfor(let i=1; i<=100; i++) {\n   const randomCat = categories[Math.floor(Math.random() * categories.length)];\n   const randomBase = bases[Math.floor(Math.random() * bases.length)];\n   const randomType = types[Math.floor(Math.random() * types.length)];\n   const randomColor = colors[Math.floor(Math.random() * colors.length)];\n   \n   items.push({\n     json: {\n       sku: `SIM-TEST-${1000 + i}`,\n       nombre: `${randomBase} ${randomType} ${randomColor}`,\n       categoria: randomCat,\n       descripcion: `Producto simulado ${randomBase} ${randomType} ideal para pruebas de carga. Color ${randomColor}. Garantía extendida.`,\n       precio: Math.floor(Math.random() * 4500) + 200,\n       rendimiento: `${Math.floor(Math.random() * 5) + 1} m2 por litro`,\n       auxiliares: \"Malla de refuerzo, Cepillo de ixtle\"\n     }\n   });\n}\n\nreturn items;"
+            },
+            "id": "4ed3863a-ae10-476b-a631-12f2d1cef5ef",
+            "name": "Generar 100 Productos",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -336,
+                -304
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "append",
+                "documentId": {
+                    "__rl": true,
+                    "value": "1JfT-bJUMqianu68Q9W1XB93wfQ4lL00_bTMAKECEdZA",
+                    "mode": "list",
+                    "cachedResultName": "db_imperquimia",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JfT-bJUMqianu68Q9W1XB93wfQ4lL00_bTMAKECEdZA/edit?usp=drivesdk"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "gid=0",
+                    "mode": "list",
+                    "cachedResultName": "Hoja 1",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JfT-bJUMqianu68Q9W1XB93wfQ4lL00_bTMAKECEdZA/edit#gid=0"
+                },
+                "columns": {
+                    "mappingMode": "autoMapInputData",
+                    "value": {},
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "sku",
+                            "displayName": "sku",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "nombre",
+                            "displayName": "nombre",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "categoria",
+                            "displayName": "categoria",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "descripcion",
+                            "displayName": "descripcion",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "precio",
+                            "displayName": "precio",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "rendimiento",
+                            "displayName": "rendimiento",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "auxiliares",
+                            "displayName": "auxiliares",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "id": "2bdfa9e7-9a63-4d9d-9585-6fd7e61c83b1",
+            "name": "Write to Sheets1",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.5,
+            "position": [
+                -128,
+                -304
+            ],
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "etPFHYC7Um5G3LGC",
+                    "name": "Google Sheets NOV01"
+                }
+            }
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Manual Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Download All Products",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Download All Products": {
+            "main": [
+                [
+                    {
+                        "node": "Format Rows",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format Rows": {
+            "main": [
+                [
+                    {
+                        "node": "Write to Sheets",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Generar 100 Productos": {
+            "main": [
+                [
+                    {
+                        "node": "Write to Sheets1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "versionId": "51deb91d-ba61-4258-a97f-fee65670fb97",
+    "meta": {
+        "instanceId": "617c81cece09bdbae89c3d116b1feeef6b59245968adb7a65a93069df6ce89b9"
+    },
+    "id": "ghmrx2minCnRmYfB",
+    "tags": []
+}

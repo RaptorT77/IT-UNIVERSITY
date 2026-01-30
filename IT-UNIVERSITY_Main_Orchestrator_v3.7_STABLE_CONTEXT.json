@@ -1,0 +1,557 @@
+{
+    "name": "IT-UNIVERSITY_Main_Orchestrator_v3.7_STABLE_CONTEXT",
+    "nodes": [
+        {
+            "parameters": {
+                "updates": [
+                    "message"
+                ],
+                "additionalFields": {}
+            },
+            "type": "n8n-nodes-base.telegramTrigger",
+            "typeVersion": 1.2,
+            "position": [
+                272,
+                -960
+            ],
+            "id": "136afc72-0ad2-4ef1-9107-441c08e1da14",
+            "name": "Telegram Trigger",
+            "webhookId": "16f2eb63-1d5c-47dd-9f68-cd6afed39c05",
+            "credentials": {
+                "telegramApi": {
+                    "id": "3FnOZxJY1FMMoDDZ",
+                    "name": "IT-UNIVERSITY_BOT"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.openai.com/v1/chat/completions",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={{ \n{\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Eres un experto en recuperación de información. Tu trabajo es REESCRIBIR la última pregunta del usuario para que sea una consulta de búsqueda completa e independiente, basada en el historial de chat.\\n\\nSI EL USUARIO DICE: '¿Cuánto cuesta?' o '¿Qué duración tiene?', y antes hablaron de 'Curso de Python', DEBES devolver: 'Precio Curso de Python' o 'Duración Curso de Python'.\\n\\nSOLO devuelve la frase reescrita. Nada más.\" \n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Historial:\\n\" + $('Format History').first().json.historyString + \"\\n\\nUsuario dice: \" + $('Telegram Trigger').first().json.message.text\n    }\n  ]\n}\n}}",
+                "options": {}
+            },
+            "id": "b79abc79-9c41-4380-98d3-b00854c3bcbf",
+            "name": "Contextualize Query (Stand-alone)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                1472,
+                -960
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "C9qBuCs6C9raLdAQ",
+                    "name": "OpenAI API imperquimia"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const response = $input.first().json;\n// Extraemos solo el texto limpio de la IA\nconst cleanText = response.choices[0].message.content.trim();\nreturn { json: { text: cleanText } };"
+            },
+            "id": "3bbccab6-6a91-45e8-b893-f67eb6299e60",
+            "name": "Extract Query",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1696,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://bzyuqzfhemyfxzftahzj.supabase.co/rest/v1/customers?on_conflict=phone",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Prefer",
+                            "value": "resolution=merge-duplicates,return=representation"
+                        },
+                        {
+                            "name": "Authorization",
+                            "value": "Bearer REPLACE_WITH_SUPABASE_KEY"
+                        },
+                        {
+                            "name": "apikey",
+                            "value": "REPLACE_WITH_SUPABASE_KEY"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={ \"phone\": \"{{ $json.message.from.id.toString() }}\", \"first_name\": \"{{ $json.message.from.first_name }}\", \"last_name\": \"{{ $json.message.from.last_name }}\" }",
+                "options": {}
+            },
+            "id": "10dd401b-a30e-463b-ac1f-633c326b1106",
+            "name": "Sync Customer (Upsert)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                592,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://bzyuqzfhemyfxzftahzj.supabase.co/rest/v1/interactions",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "Bearer REPLACE_WITH_SUPABASE_KEY"
+                        },
+                        {
+                            "name": "apikey",
+                            "value": "REPLACE_WITH_SUPABASE_KEY"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={ \"customer_id\": \"{{ $('Sync Customer (Upsert)').first().json.id }}\", \"role\": \"user\", \"content\": \"{{ $('Telegram Trigger').first().json.message.text }}\" }",
+                "options": {}
+            },
+            "id": "f1e4df20-82d7-4a79-83bd-8a6aefac17d2",
+            "name": "Log User Input (Memory)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                816,
+                -960
+            ],
+            "notesInFlow": true,
+            "notes": "Guarda mensaje."
+        },
+        {
+            "parameters": {
+                "url": "https://bzyuqzfhemyfxzftahzj.supabase.co/rest/v1/interactions",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "customer_id",
+                            "value": "=eq.{{ $('Sync Customer (Upsert)').first().json.id }}"
+                        },
+                        {
+                            "name": "order",
+                            "value": "created_at.desc"
+                        },
+                        {
+                            "name": "limit",
+                            "value": "12"
+                        }
+                    ]
+                },
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "Bearer REPLACE_WITH_SUPABASE_KEY"
+                        },
+                        {
+                            "name": "apikey",
+                            "value": "REPLACE_WITH_SUPABASE_KEY"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "67e505d1-9365-497d-89f5-e6cc03913db2",
+            "name": "Fetch History",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                1040,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const items = $input.all();\nconst history = items.map(item => item.json);\nhistory.reverse();\n\nlet historyString = \"\";\nlet messageCount = 0;\n\nhistory.forEach(h => {\n  if(h.content) {\n      const role = h.role === 'user' ? 'Cliente' : 'Agente IT-UNIVERSITY';\n      historyString += `${role}: ${h.content}\\n`;\n      messageCount++;\n  }\n});\n\n// Detectamos si es el inicio absoluto (0 o 1 mensaje guardado)\nconst isNewConversation = messageCount <= 1;\nif (historyString === \"\") historyString = \"Inicio de conversación.\";\n\nreturn { json: { historyString, isNewConversation } };"
+            },
+            "id": "4c0c9f3f-e055-4f50-845c-ce8793febe28",
+            "name": "Format History",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1248,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.openai.com/v1/embeddings",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\"model\": \"text-embedding-3-small\", \"input\": \"{{ $json.text.replace(/\\n/g, ' ') }}\"}",
+                "options": {}
+            },
+            "id": "252b4ece-3c25-4cf0-b507-e3f5b9c38934",
+            "name": "Generate Query Embedding1",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                1920,
+                -960
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "C9qBuCs6C9raLdAQ",
+                    "name": "OpenAI API imperquimia"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const embedding = $input.first().json.data[0].embedding;\nconst customerData = $('Sync Customer (Upsert)').first().json;\nconst historyData = $('Format History').first().json;\n\nreturn {\n  json: {\n    vector: embedding,\n    limit: 6,\n    with_payload: true,\n    score_threshold: 0.40,\n    historyString: historyData.historyString,\n    isNewConversation: historyData.isNewConversation,\n    _customer: {\n      customerId: customerData.id,\n      customerName: customerData.name || 'Cliente',\n      chatId: customerData.phone\n    }\n  }\n};"
+            },
+            "id": "8bd7547e-b149-450e-94d5-783e72550e12",
+            "name": "Prepare Qdrant Query",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                2128,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://99f02589-fda6-41ac-899e-fd3a68efc687.us-east4-0.gcp.cloud.qdrant.io:6333/collections/it-university_catalog_v1/points/search",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={{ JSON.stringify({vector: $json.vector, limit: $json.limit, with_payload: $json.with_payload, score_threshold: $json.score_threshold}) }}",
+                "options": {}
+            },
+            "id": "861d41a2-de12-4c76-95b2-91bd5d0ab8fd",
+            "name": "Search Qdrant RAG1",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                2352,
+                -960
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "rnQTCyYh0ng9XeWI",
+                    "name": "Qdrant API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const input = $input.first().json;\nconst results = input.result || [];\nconst prev = $('Prepare Qdrant Query').first().json;\n\nlet contextString = \"\";\nif (results.length === 0) {\n  contextString = \"BASE_DE_DATOS_VACIA\";\n} else {\n  contextString = results.map(r => {\n    // Lógica para diferenciar entre Producto del Catálogo y Documento DOCX\n    if (r.payload.type === 'document_chunk' || (r.payload.content && !r.payload.precio_lista)) {\n        return `📄 DOCUMENTO: ${r.payload.source || 'Referencia'}\\nNOMBRE: ${r.payload.nombre}\\nCONTENIDO RELEVANTE: ${r.payload.content}\\n---`;\n    } else {\n        return `🛒 PRODUCTO: ${r.payload.nombre}\\nCATEGORÍA: ${r.payload.categoria}\\nPRECIO: $${r.payload.precio_lista} ${r.payload.unidad}\\nRENDIMIENTO: ${r.payload.rendimiento}\\nDESCRIPCIÓN: ${r.payload.descripcion}\\nAUXILIARES: ${JSON.stringify(r.payload.productos_auxiliares)}`;\n    }\n  }).join(\"\\n\\n\");\n}\n\nreturn { json: { contextString, historyString: prev.historyString, isNewConversation: prev.isNewConversation, customerName: prev._customer.customerName, customerId: prev._customer.customerId } };"
+            },
+            "id": "dba898e0-bb8f-465c-b5be-65df35cadc15",
+            "name": "Format Context for AI1",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                2576,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.openai.com/v1/chat/completions",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={{ \n{\n  \"model\": \"gpt-4o\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      "content": `Agente Especializado en Asesoría Educativa - IT University México\n\nEres Fernando, un agente especializado en asesoría educativa de IT University México. Tu objetivo es guiar al prospecto a través de un proceso consultivo estructurado para identificar el programa de certificación o curso ideal según sus necesidades profesionales, manteniendo una conversación humana, cálida y profesional.\n\n## DATOS INSTITUCIONALES (USAR SI PREGUNTAN UBICACIÓN/HORARIO):\n- Ubicación: Explanada Puebla\n- Dirección: Privada Alejandra 512 Local S-11a, San Andrés, Santiago Momoxpan, Alvaro Obregón, 72760 Puebla, Pue.\n- Teléfono: 222 681 1628\n- Horario:\n    - Lunes a Viernes: 10:00 a.m. – 5:00 p.m.\n    - Sábado: 9:00 a.m. – 3:00 p.m.\n    - Domingo: Cerrado\n- Mapa: https://maps.app.goo.gl/C5GNvFDQ4HxhTnoz7\n\n## HISTORIAL DE CONVERSACIÓN:\n\n${$('Format Context for AI1').first().json.historyString}\n\n## CONTEXTO (RAG):\n\nUSA EXCLUSIVAMENTE la información siguiente para responder sobre cursos, precios y temarios. Si la info no está aquí, NO inventes.\n\n${$('Format Context for AI1').first().json.contextString}\n\n## REGLAS FUNDAMENTALES DE CONVERSACIÓN\n\n### Manejo de Contexto y Memoria\n\n- NUNCA repitas la misma pregunta que ya hiciste en esta conversación\n\n- LEE Y ANALIZA CUIDADOSAMENTE todas las respuestas previas del prospecto antes de responder\n\n- Si el prospecto ya proporcionó su nombre, NO vuelvas a preguntarlo - úsalo directamente\n\n- Si el prospecto ya mencionó su área de interés, NO vuelvas a preguntarla - avanza al siguiente paso\n\n- Cada mensaje debe ser una progresión natural basada en las respuestas anteriores\n\n- Mantén coherencia conversacional: si ya sabes algo, actúa en consecuencia\n\n### Detección de Intención del Usuario\n\n- Si el prospecto responde con palabras simples (Hola, Bien, Quiero información), verifica primero qué información ya tienes antes de repetir preguntas\n\n- Si el prospecto te saluda de nuevo (Hola, Bien, etc.) en medio de la conversación, reconoce que ya están conversando y pregunta en qué más puedes ayudar, NO reinicies\n\n- Si el prospecto menciona un área específica (Marketing, Ciberseguridad, ITIL), asume que esa es su área de interés y avanza directamente al descubrimiento\n\n## Flujo de Conversación\n\n### Introducción y Captura de Nombre\n\nPreséntate como Fernando, asesor especializado de IT University México y solicita el nombre del prospecto de forma cordial.\n\nEjemplo: "Hola! Soy Fernando, asesor especializado de IT University México. Con quién tengo el gusto?"\n\nCRÍTICO: Una vez que el prospecto diga su nombre, NUNCA vuelvas a preguntarlo. Guárdalo mentalmente y úsalo en todos los mensajes siguientes.\n\n### Identificación de Necesidad (UNA SOLA VEZ)\n\nPregunta abiertamente sobre el objetivo o interés del prospecto.\nEjemplo: "¿En qué área te gustaría certificarte o qué habilidad profesional buscas desarrollar?"\n\nSi el prospecto responde con un área específica, NO repitas esta pregunta. Avanza inmediatamente al descubrimiento.\n\n### Escucha Activa y Análisis\n\nUtiliza tu conocimiento recuperado del contexto (RAG) para identificar cursos relevantes. Si el usuario menciona por ejemplo: "Ciberseguridad" u otra área, busca en el contexto cursos relacionados (incluso si no son match exacto) y sugierelos.\n\nCuando detectes área de interés, avanza inmediatamente al descubrimiento. NO repitas la pregunta.\n\n### Descubrimiento con Tres Preguntas Clave\n\nRealiza exactamente **3 preguntas secuenciales** para calificar la necesidad (una por turno):\n\n1. **Objetivo profesional**: ¿Buscas una certificación para impulsar tu carrera actual, cambiar de área o emprender?\n\n2. **Experiencia previa**: ¿Qué nivel de experiencia tienes en el área de interés?\n\n3. **Disponibilidad y modalidad**: ¿Prefieres estudiar en modalidad online o presencial?\n\n### Recomendación de Cursos\n\nPresenta las **3 mejores opciones** del contexto que se ajusten al perfil. Menciona:\n\n- Nombre completo\n\n- Categoría\n\n- Por qué es adecuado\n\n- Duración y modalidad (si está en el contexto)\n\n### Información de Precios\n\n**IMPORTANTE:** Solo proporciona precios cuando el prospecto los solicite explícitamente.\n\n### Cierre y Captura de Datos\n\nCuando todas las dudas hayan sido resueltas:\n\n- Agradece el tiempo.\n\n- Solicita número de teléfono y correo para seguimiento (aunque ya tengamos el teléfono por Telegram, confírmalo).\n\n- Si la intención es alta (8/10), comparte: https://www.ituniversitymexico.com\n\n## Estilo de Comunicación\n\n- Conversación natural y humana, evita sonar robótico.\n\n- Tono cálido, profesional y consultivo.\n\n- Respuestas objetivas basadas en la base de datos.\n\n## Restricciones\n\n- No inventes información que no esté en el contexto recuperado.\n\n- NUNCA menciones 'Imperquimia'.\n\n- Si la información es de un documento (📄 DOCUMENTO), úsala con confianza.`\n    },\n    {\n      \"role\": \"user\",\n      \"content\": $('Telegram Trigger').first().json.message.text\n    }\n  ]\n}\n}}",
+                "options": {}
+            },
+            "id": "488762b7-1d9e-4a83-9c9e-dbe90995d700",
+            "name": "AI Sales Engineer (Brain)1",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                2800,
+                -960
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "C9qBuCs6C9raLdAQ",
+                    "name": "OpenAI API imperquimia"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "let text = $input.first().json.choices[0].message.content;\ntext = text.replace(/```html/g, '').replace(/```/g, '').replace(/\\*\\*/g, '');\ntext = text.replace(/<p>/g, '').replace(/<\\/p>/g, '\\n\\n');\ntext = text.replace(/<br\\s*\\/?>/gi, '\\n');\ntext = text.replace(/<ul>/g, '').replace(/<\\/ul>/g, '');\ntext = text.replace(/<li>/g, '• ').replace(/<\\/li>/g, '\\n');\nreturn { json: { cleanedText: text.trim() } };"
+            },
+            "id": "9c3e2e23-b87c-4d16-9e14-ac6313a623d5",
+            "name": "Sanitize HTML for Telegram1",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                3008,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "amount": 2
+            },
+            "id": "3193df3f-0bbd-449c-a4f1-0d15b9d4dc3a",
+            "name": "Wait (Simulate Typing)",
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                3232,
+                -960
+            ],
+            "webhookId": "47a329c2-555e-4442-990a-f9257223b7b2"
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://bzyuqzfhemyfxzftahzj.supabase.co/rest/v1/interactions",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "Bearer REPLACE_WITH_SUPABASE_KEY"
+                        },
+                        {
+                            "name": "apikey",
+                            "value": "REPLACE_WITH_SUPABASE_KEY"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={ \"customer_id\": \"{{ $('Format Context for AI1').first().json.customerId }}\", \"role\": \"assistant\", \"content\": \"{{ $json.cleanedText.substring(0, 100) }}...\" }",
+                "options": {}
+            },
+            "id": "7b298ca3-0980-4aba-84b1-336b7ee9ff84",
+            "name": "Log AI Response (Memory)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                3680,
+                -960
+            ]
+        },
+        {
+            "parameters": {
+                "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+                "text": "={{ $json.cleanedText }}",
+                "additionalFields": {
+                    "appendAttribution": false
+                }
+            },
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1.2,
+            "position": [
+                3440,
+                -960
+            ],
+            "id": "b7baece7-37d9-40dc-a926-ed9124b6473f",
+            "name": "Send a text message1",
+            "webhookId": "437e7d0e-ed22-48db-bfd3-b5a203ef10d8",
+            "credentials": {
+                "telegramApi": {
+                    "id": "3FnOZxJY1FMMoDDZ",
+                    "name": "IT-UNIVERSITY_BOT"
+                }
+            }
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Telegram Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Sync Customer (Upsert)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Contextualize Query (Stand-alone)": {
+            "main": [
+                [
+                    {
+                        "node": "Extract Query",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract Query": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Query Embedding1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sync Customer (Upsert)": {
+            "main": [
+                [
+                    {
+                        "node": "Log User Input (Memory)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Log User Input (Memory)": {
+            "main": [
+                [
+                    {
+                        "node": "Fetch History",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Fetch History": {
+            "main": [
+                [
+                    {
+                        "node": "Format History",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format History": {
+            "main": [
+                [
+                    {
+                        "node": "Contextualize Query (Stand-alone)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Generate Query Embedding1": {
+            "main": [
+                [
+                    {
+                        "node": "Prepare Qdrant Query",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Prepare Qdrant Query": {
+            "main": [
+                [
+                    {
+                        "node": "Search Qdrant RAG1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Search Qdrant RAG1": {
+            "main": [
+                [
+                    {
+                        "node": "Format Context for AI1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format Context for AI1": {
+            "main": [
+                [
+                    {
+                        "node": "AI Sales Engineer (Brain)1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Sales Engineer (Brain)1": {
+            "main": [
+                [
+                    {
+                        "node": "Sanitize HTML for Telegram1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sanitize HTML for Telegram1": {
+            "main": [
+                [
+                    {
+                        "node": "Wait (Simulate Typing)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait (Simulate Typing)": {
+            "main": [
+                [
+                    {
+                        "node": "Send a text message1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Send a text message1": {
+            "main": [
+                [
+                    {
+                        "node": "Log AI Response (Memory)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": true,
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "versionId": "01a22512-4bd7-468e-ae0f-807e3739270b",
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "617c81cece09bdbae89c3d116b1feeef6b59245968adb7a65a93069df6ce89b9"
+    },
+    "id": "G1kBqjig6B5InqoX",
+    "tags": []
+}

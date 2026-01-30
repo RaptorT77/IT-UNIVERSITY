@@ -1,0 +1,94 @@
+AGENT RULES - Proyecto Imperquimia (HCAA) - v1.2
+Contexto del Proyecto
+Cliente: Imperquimia (Productos químicos industriales)
+
+Catálogo: 800+ SKUs
+
+Canal actual: WhatsApp Business (producción futura)
+
+Canal desarrollo: Telegram (fase testing)
+
+Meta: Automatizar atención técnica y comercial 24/7 con enfoque en conversión.
+
+Arquitectura de Solución (Stack Tecnológico)
+Plataforma Base
+n8n: (self-hosted en n8n.hcaa-ia.cloud)
+
+Ambiente desarrollo: Telegram Bot API
+
+Ambiente producción: Evolution API (WhatsApp)
+
+Base de Datos Vectorial (RAG)
+Qdrant: (Docker self-hosted). Obligatorio: Uso de filtrado por metadatos.
+
+Estrategia de Identidad: El ID del vector debe ser el Hash del SKU (o el SKU convertido a UUID). Esto permite actualizaciones parciales (Upserts) automáticas sin generar duplicados.
+
+LLM y Embeddings
+LLM Principal: OpenAI GPT-4o-mini.
+
+Embeddings: OpenAI text-embedding-3-small.
+
+Límite de contexto: 16K tokens.
+
+Reglas de Implementación n8n
+Nomenclatura y Modularidad
+Prefijo: IMPERQ_
+
+Estructura: El workflow principal debe ser un orquestador que llame a Sub-workflows específicos mediante el nodo "Execute Workflow" para mantener la limpieza y escalabilidad.
+
+Configuración del AI Agent Node
+Temperature: 0.3 (determinismo técnico).
+
+Memory: Window Buffer Memory (10 mensajes).
+
+Anti-Alucinación: Si el score de similitud en RAG es < 0.75, el agente debe admitir que no tiene la información y ofrecer un ejecutivo humano.
+
+RAG Configuration & Maintenance
+Preparación de Datos (Estructura de Metadatos)
+Cada producto en Qdrant debe seguir este esquema:
+
+JSON
+{
+  "sku": "IMP-QU-001",
+  "name": "Nombre Producto",
+  "category": "Categoría",
+  "technical_specs": { ... },
+  "safety_warnings": "Alertas de seguridad obligatorias",
+  "complementary_products": ["SKU-A", "SKU-B"],
+  "documentation_url": "URL Ficha Técnica"
+}
+Regla de Actualización (Upsert)
+Al importar el catálogo, genera un ID único para Qdrant basado en el SKU.
+
+Si un precio o especificación cambia en el origen, el proceso de sincronización en n8n sobreescribirá el vector existente usando el mismo ID, garantizando que el RAG siempre use la última versión del dato.
+
+Herramientas del Agente (AI Tools)
+search_products_catalog: Búsqueda semántica + filtros.
+
+get_technical_info: Consulta profunda por SKU.
+
+generate_quote: Lógica de cálculo de precios y cantidades.
+
+schedule_technical_visit: Integración con calendario.
+
+log_customer_interaction: Escritura obligatoria en PostgreSQL al cierre de sesión.
+
+Protocolo de Google Antigravity & MCP
+Instrucción de Verificación MCP (Obligatoria)
+Antes de dar por finalizado cualquier nodo de n8n o cambio en la infraestructura, el agente DEBE:
+
+Utilizar la herramienta verify_node_connection vía MCP para asegurar que las variables de entorno (QDRANT_URL, OPENAI_API_KEY, POSTGRES_DB) estén mapeadas y funcionales.
+
+Validar que el esquema de las tablas en PostgreSQL coincida estrictamente con el SQL definido en estas reglas antes de intentar realizar una escritura.
+
+Confirmar que el Webhook de Telegram/WhatsApp devuelva un estado 200 OK mediante una petición de prueba.
+
+Database Schema (PostgreSQL)
+Tablas requeridas: customers, conversations, quotes, appointments, interactions.
+
+Uso de JSONB para la columna products en la tabla quotes para permitir flexibilidad en los pedidos.
+
+Seguridad y Cumplimiento
+Productos Químicos: El agente debe dar prioridad a los safety_warnings cuando el cliente pregunte por aplicaciones de productos corrosivos o peligrosos.
+
+Rate Limiting: Máximo 30 mensajes/minuto para evitar bloqueos de API.

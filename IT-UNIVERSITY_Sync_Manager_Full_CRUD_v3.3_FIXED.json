@@ -1,0 +1,400 @@
+{
+    "name": "IT-UNIVERSITY_Sync_Manager_Full_CRUD_v3.3_FIXED",
+    "nodes": [
+        {
+            "parameters": {},
+            "id": "manual-trigger",
+            "name": "Manual Trigger",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+                -720,
+                -160
+            ]
+        },
+        {
+            "parameters": {
+                "mode": "combine",
+                "combineBy": "combineByPosition",
+                "options": {}
+            },
+            "id": "9c09b26b-fa96-4040-bfd2-b87b15d85b9f",
+            "name": "Merge Data & Vector",
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3,
+            "position": [
+                464,
+                -384
+            ]
+        },
+        {
+            "parameters": {},
+            "id": "92923b0f-f003-4e04-99dd-95724746d09d",
+            "name": "Schedule (4 AM)1",
+            "type": "n8n-nodes-base.cron",
+            "typeVersion": 1,
+            "position": [
+                -736,
+                -480
+            ],
+            "disabled": true
+        },
+        {
+            "parameters": {
+                "jsCode": "const batchId = Date.now();\nreturn { json: { batchId } };"
+            },
+            "id": "4caa67ae-0f84-4ca9-bacb-7b67554a2de5",
+            "name": "Set Sync Marker1",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -464,
+                -384
+            ]
+        },
+        {
+            "parameters": {
+                "documentId": {
+                    "__rl": true,
+                    "value": "17tCuHPbCOpRAssn8P9hTg_y10RuBqmDmhE-qZm73_lk",
+                    "mode": "list",
+                    "cachedResultName": "db_it-university",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17tCuHPbCOpRAssn8P9hTg_y10RuBqmDmhE-qZm73_lk/edit?usp=drivesdk"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "gid=0",
+                    "mode": "list",
+                    "cachedResultName": "Hoja 1",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JfT-bJUMqianu68Q9W1XB93wfQ4lL00_bTMAKECEdZA/edit#gid=0"
+                },
+                "options": {}
+            },
+            "id": "b2363dff-9f4b-49f4-ba2a-91e6dd1e769a",
+            "name": "Read Google Sheet1",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.5,
+            "position": [
+                -256,
+                -384
+            ],
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "etPFHYC7Um5G3LGC",
+                    "name": "Google Sheets IT University"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Recuperamos el batchId del nodo inicial\nconst batchId = $('Set Sync Marker1').first().json.batchId;\n\n// IMPORTANTE: Usamos $input.all() para tomar TODOS los productos\nconst items = $input.all();\n\nfunction generateUUID(input) {\n    let hash = 0;\n    for (let i = 0; i < input.length; i++) {\n        const char = input.charCodeAt(i);\n        hash = ((hash << 5) - hash) + char;\n        hash |= 0;\n    }\n    const hex = Math.abs(hash).toString(16).padStart(32, '0');\n    return `${hex.substr(0, 8)}-${hex.substr(8, 4)}-4${hex.substr(13, 3)}-${hex.substr(16, 4)}-${hex.substr(20, 12)}`;\n}\n\n// Procesamos cada producto de la lista\nreturn items.map(item => {\n    const data = item.json;\n    const sku = data.sku ? data.sku.toString().trim() : 'SIN-SKU';\n    const nombre = data.nombre || 'Producto sin nombre';\n    \n    // Texto rico para la IA\n    const textToEmbed = `Producto: ${nombre}. \\nCategoría: ${data.categoria || 'General'}. \\nDescripción: ${data.descripcion || ''}. \\nPrecio: ${data.precio || 0}. \\nRendimiento: ${data.rendimiento || ''}`;\n    \n    return {\n        json: {\n            textToEmbed,\n            generated_uuid: generateUUID(sku + \"IT_UNIVERSITY_SECRET_SALT\"),\n            payload: {\n                sku: sku,\n                nombre: nombre,\n                categoria: data.categoria,\n                descripcion: data.descripcion,\n                precio_lista: data.precio,\n                rendimiento: data.rendimiento,\n                productos_auxiliares: data.auxiliares,\n                batch_id: batchId,\n                type: 'catalog_item'\n            }\n        }\n    };\n});"
+            },
+            "id": "250e7c1b-418f-44a2-9dda-1309df7c9886",
+            "name": "Format & Hash ID1",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -16,
+                -384
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.openai.com/v1/embeddings",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={{ JSON.stringify({ model: \"text-embedding-3-small\", input: $json.textToEmbed }) }}",
+                "options": {}
+            },
+            "id": "1b2ab0ea-3968-4537-9a43-0ef9ea0b6f69",
+            "name": "Generate Embedding1",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                256,
+                -512
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "C9qBuCs6C9raLdAQ",
+                    "name": "OpenAI API imperquimia"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "method": "PUT",
+                "url": "https://99f02589-fda6-41ac-899e-fd3a68efc687.us-east4-0.gcp.cloud.qdrant.io:6333/collections/it-university_catalog_v1/points?wait=true",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "contentType": "raw",
+                "rawContentType": "application/json",
+                "body": "={{\n  JSON.stringify({\n    \"points\": [\n      {\n        \"id\": $json.generated_uuid,\n        // CORRECCIÓN AQUÍ: El vector vive dentro de 'data[0]'\n        \"vector\": $json.data[0].embedding,\n        \"payload\": $json.payload\n      }\n    ]\n  })\n}}",
+                "options": {}
+            },
+            "id": "a33949be-8c46-4737-bdaa-504bc2cbb3bb",
+            "name": "Upsert (Create/Update)1",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                672,
+                -384
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "rnQTCyYh0ng9XeWI",
+                    "name": "Qdrant API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "amount": 2,
+                "unit": "seconds"
+            },
+            "executeOnce": true,
+            "id": "fdaf08e8-9188-4053-b5ca-c6cafe237a38",
+            "name": "Wait for Consistency1",
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                896,
+                -384
+            ],
+            "webhookId": "352e762d-ea4c-4d24-b62f-10d2e1bfeed3"
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://99f02589-fda6-41ac-899e-fd3a68efc687.us-east4-0.gcp.cloud.qdrant.io:6333/collections/it-university_catalog_v1/points/delete",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={ \"filter\": { \"must\": [ { \"key\": \"type\", \"match\": { \"value\": \"catalog_item\" } } ], \"must_not\": [ { \"key\": \"batch_id\", \"match\": { \"value\": {{ $('Set Sync Marker1').first().json.batchId }} } } ] } }",
+                "options": {}
+            },
+            "id": "27886daf-ebf1-4680-8d82-b2181ee77d1d",
+            "name": "Delete Ghosts (Cleanup)1",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                1120,
+                -384
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "rnQTCyYh0ng9XeWI",
+                    "name": "Qdrant API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "method": "PUT",
+                "url": "https://99f02589-fda6-41ac-899e-fd3a68efc687.us-east4-0.gcp.cloud.qdrant.io:6333/collections/it-university_catalog_v1/index",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "{\"field_name\": \"batch_id\", \"field_schema\": \"integer\"}",
+                "options": {}
+            },
+            "id": "cbcdf539-84d5-4100-a599-c51927641397",
+            "name": "Crear Indice batch_id",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -320,
+                -816
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "rnQTCyYh0ng9XeWI",
+                    "name": "Qdrant API"
+                }
+            },
+            "disabled": false
+        },
+        {
+            "parameters": {
+                "method": "PUT",
+                "url": "https://99f02589-fda6-41ac-899e-fd3a68efc687.us-east4-0.gcp.cloud.qdrant.io:6333/collections/it-university_catalog_v1/index",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "{\"field_name\": \"type\", \"field_schema\": \"keyword\"}",
+                "options": {}
+            },
+            "id": "e4f8d5a2-9b3c-4e1f-8a2d-7c6e0f9b1a5e",
+            "name": "Crear Indice type",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -420,
+                -700
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "rnQTCyYh0ng9XeWI",
+                    "name": "Qdrant API"
+                }
+            },
+            "disabled": false
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Manual Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Crear Indice batch_id",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Crear Indice batch_id": {
+            "main": [
+                [
+                    {
+                        "node": "Crear Indice type",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Crear Indice type": {
+            "main": [
+                [
+                    {
+                        "node": "Set Sync Marker1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Merge Data & Vector": {
+            "main": [
+                [
+                    {
+                        "node": "Upsert (Create/Update)1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Schedule (4 AM)1": {
+            "main": [
+                [
+                    {
+                        "node": "Set Sync Marker1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Set Sync Marker1": {
+            "main": [
+                [
+                    {
+                        "node": "Read Google Sheet1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read Google Sheet1": {
+            "main": [
+                [
+                    {
+                        "node": "Format & Hash ID1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format & Hash ID1": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Embedding1",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Merge Data & Vector",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Generate Embedding1": {
+            "main": [
+                [
+                    {
+                        "node": "Merge Data & Vector",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Upsert (Create/Update)1": {
+            "main": [
+                [
+                    {
+                        "node": "Wait for Consistency1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait for Consistency1": {
+            "main": [
+                [
+                    {
+                        "node": "Delete Ghosts (Cleanup)1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "callerPolicy": "workflowsFromSameOwner",
+        "availableInMCP": false
+    },
+    "versionId": "db3350d8-8723-473a-b2e4-ea5f2c2931fa",
+    "meta": {
+        "instanceId": "617c81cece09bdbae89c3d116b1feeef6b59245968adb7a65a93069df6ce89b9"
+    },
+    "id": "QCZtSUV9qLDiqr5L",
+    "tags": []
+}
